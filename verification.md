@@ -501,3 +501,12 @@ Installer locale hotfix: braced variables adjacent to Chinese punctuation in tim
 - tests/apt-deps.test.sh改为另建firefly-apt-failure-fixture本地无依赖新包，再启用失败钩子并调用原生产安装函数。仍要求APT退出100，并检查必要钩子实际被调用、新包未写入dpkg数据库、变更说明钩子未执行、前后APT配置一致。未删除或放宽失败检测，未改--no-upgrade或任何运行代码。
 - work/check-apt-container-syntax.mjs抽取Docker内heredoc，验证外层Bash、内层sh语法和二者ShellCheck warning级别全部通过。当前本机仍无Linux/Docker，没有声称新负例已实跑；完整Node未重复，因为仅改独立Shell测试，最新远端npm步骤已成功且之前本地158项通过。真实新包失败场景需要上传后CI执行。
 - 版本仍主控0.2.62/采集端0.2.7，更新完整/覆盖/latest包、发布镜像和交接文档。未推送GitHub、未运行生产SSH，不需要因此重装采集端。
+
+## v0.2.63 详细转发连通诊断 · 2026-11-26
+
+- 用户反馈“转发服务运行中”但代理超时，要求参考附图分区详细诊断。新增server/forward-connectivity.mjs和tools/diagnose-connectivity.py；POST /api/forwarding/:rule/connectivity创建固定SSH任务，GET /api/forwarding/connectivity/:job读取结构化结果，沿用认证、CSRF、指纹和SSH任务互斥。最多30条内存记录，过期SSH记录可淘汰。
+- 主控对已保存SSH地址+监听端口进行3秒TCP探测；远端读取服务状态/ss，回环TCP，DNS线程等待3秒并最多4地址，每次TCP连接2秒。UDP明确未验证不做TCP探测。共享日志尾32KiB/最多12条消息，按ff-rule-id服务前缀过滤，不读配置或凭据。状态/监听/目标失败分别返回；诊断任务完成不表示业务成功。
+- 页面检查状态直达分区窗口，日志增加详细诊断按钮，复制/重试/任务回收反馈；管理地址NAT差异、主控与客户端线路差异和TCP/UDP验证边界在页面说明。缺少ss按未验证显示，不凭缺少工具误判监听失败。少量TCP连接无业务载荷，规则/服务/历史均不改写。
+- 新3项Node测试覆盖固定脚本/参数注入、真实本地TCP握手无数据、控制器服务成功与目标失败区分/UDP不探测、真实SSH协议与API认证/CSRF/指纹、忽略客户端脚本、结果解析和规则历史保持。全量161项Node通过、0跳过(work/test-0263.log)；4项Python测试通过，包含真实回环TCP收发0字节、DNS重复/失败、监听端口精确匹配、服务运行而目标失败及UDP不伪造成功。
+- Chrome使用真实本地主控API/SQLite及本地SSH协议服务器返回固定诊断结果，验证检查状态/日志双入口、服务通过与目标超时红色区分、地址/耗时/回收反馈、手机窄屏/深色、无pageerror。work/browser-0263.mjs、截图outputs/详细转发诊断-v0.2.63.png。未连接生产SSH，未在本机运行实际Linux服务命令，需上传后CI和真实VPS确认。
+- 工作流增加Python新用例。主控0.2.63/采集端0.2.7，无新二进制。未推送GitHub；此前APT新包负例补丁是否远端通过尚未重新核实，不凭本次本地检查声称完整Linux CI已通过。

@@ -21,6 +21,7 @@ import {publicNodeName} from './public-name.mjs';
 import {createForwardGroups} from './forward-groups.mjs';
 import {forwardServerHistory} from './forward-history.mjs';
 import {dailyReportLines} from './daily-report.mjs';
+import {createForwardConnectivity} from './forward-connectivity.mjs';
 import {forwardDiagnosticScript} from './forward-diagnostic.mjs';
 import {renewOnlineNodes} from './auto-renew.mjs';
 import {expiryView,renewManually} from './manual-renew.mjs';
@@ -128,6 +129,7 @@ export async function createApp(options = {}) {
   const forwarding=createForwarding(db,ssh,()=>settings.timezone);
   const forwardRelay=createForwardRelay(db,forwarding,ssh,()=>getNodes());
   const forwardGroups=createForwardGroups(db);
+  const forwardConnectivity=createForwardConnectivity(forwarding,ssh,()=>getNodes());
   const forwardAlerts=createForwardAlerts(db);
   const forwardBatch=createForwardBatch(forwarding,ssh,()=>db.prepare('SELECT * FROM nodes ORDER BY sort,name').all(),()=>forwardGroups.list());
   const agentBatch=createAgentBatch(ssh,()=>db.prepare('SELECT * FROM nodes ORDER BY sort,name').all());
@@ -433,6 +435,10 @@ export async function createApp(options = {}) {
         if(path==='/api/forwarding'&&method==='POST')return send(res,201,forwarding.add(await body(req)));
         const groupEdit=/^\/api\/forwarding\/([a-f0-9-]{36})\/group-edit$/.exec(path);
         if(groupEdit&&method==='POST'){if(agentBatch.busy)fail(409,'采集端更新队列正在执行');const data=await body(req);return send(res,data?.preview===true?200:202,data?.preview===true?forwardBatch.previewGroupEdit(groupEdit[1],data):forwardBatch.startGroupEdit(groupEdit[1],data));}
+        const connectivity=/^\/api\/forwarding\/([a-f0-9-]{36})\/connectivity$/.exec(path);
+        if(connectivity&&method==='POST')return send(res,202,forwardConnectivity.start(connectivity[1]));
+        const connectivityResult=/^\/api\/forwarding\/connectivity\/([a-f0-9-]{36})$/.exec(path);
+        if(connectivityResult&&method==='GET')return send(res,200,forwardConnectivity.view(connectivityResult[1]));
         const forwardingEdit=/^\/api\/forwarding\/([a-f0-9-]{36})$/.exec(path);if(forwardingEdit&&method==='PUT')return send(res,202,forwarding.update(forwardingEdit[1],await body(req)));
         const forwardingAction=/^\/api\/forwarding\/([a-f0-9-]{36})\/(start|resume|stop|status|remove)$/.exec(path);
         if(forwardingAction&&method==='POST')return send(res,202,forwarding.action(forwardingAction[1],forwardingAction[2]));
@@ -471,7 +477,7 @@ export async function createApp(options = {}) {
         const sshRoute=/^\/api\/nodes\/([a-f0-9-]{36})\/ssh\/(probe|trust|test|deploy)$/.exec(path);
         if(sshRoute&&method==='POST'){const [unused,id,action]=sshRoute;if(action==='probe')return send(res,200,await ssh.probe(id));if(action==='trust'){const input=await body(req);ssh.trust(id,input.fingerprint);return send(res,200,{ok:true});}if(action==='test')return send(res,200,await ssh.test(id));return send(res,202,ssh.deploy(id));}
         const jobRoute=/^\/api\/ssh\/jobs\/([a-f0-9-]{36})$/.exec(path);if(jobRoute&&method==='GET')return send(res,200,ssh.status(jobRoute[1]));
-        if(path==='/api/nodes'&&method==='GET') {const rates=fx.read();const {rates:unused,...fxInfo}=rates;return send(res,200,{nodes:snapshot(),settings:safeSettings(),cost_summary:costSummary(getNodes(),rates),fx_info:fxInfo,server_time:now(),version:'0.2.62',agent_version:'0.2.7'});}
+        if(path==='/api/nodes'&&method==='GET') {const rates=fx.read();const {rates:unused,...fxInfo}=rates;return send(res,200,{nodes:snapshot(),settings:safeSettings(),cost_summary:costSummary(getNodes(),rates),fx_info:fxInfo,server_time:now(),version:'0.2.63',agent_version:'0.2.7'});}
         const adminNetwork=/^\/api\/nodes\/([a-f0-9-]{36})\/network-history$/.exec(path);if(adminNetwork&&method==='GET')return send(res,200,publicHistory(adminNetwork[1],true));
         if(path==='/api/network/history'&&method==='GET')return send(res,200,publicHistory('network',true));
         if(path==='/api/costs'&&method==='GET')return send(res,200,{...costSummary(getNodes(),fx.read()),fx:fx.read()});
@@ -560,6 +566,6 @@ export async function createApp(options = {}) {
 function formatBytes(bytes) {const units=['B','KiB','MiB','GiB','TiB'];let i=0;while(bytes>=1024&&i<4){bytes/=1024;i++;}return bytes.toFixed(1)+' '+units[i];}
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
   const app=await createApp();
-  app.server.listen(Number(process.env.PORT ?? 8080),process.env.HOST ?? '127.0.0.1',()=>console.log(`Firefly Probe 0.2.62 listening on ${process.env.HOST ?? '127.0.0.1'}:${process.env.PORT ?? 8080}`));
+  app.server.listen(Number(process.env.PORT ?? 8080),process.env.HOST ?? '127.0.0.1',()=>console.log(`Firefly Probe 0.2.63 listening on ${process.env.HOST ?? '127.0.0.1'}:${process.env.PORT ?? 8080}`));
   let stopping=false;for(const sig of ['SIGINT','SIGTERM']) process.on(sig,async()=>{if(stopping)return;stopping=true;await app.close();process.exit(0);});
 }
