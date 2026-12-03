@@ -68,7 +68,7 @@ export function createForwardRelay(db,forwarding,ssh,getNodes){
   cancel(id){const p=view(id);if(['entry_running','success'].includes(p.status))fail(409,'入口已提交修改，无法在此放弃，请检查规则');p.status='cancelled';p.error='已放弃入口切换；已创建的中转规则保留，可单独管理或删除。';return save(p);},
   routes(rules){const result={},nodes=getNodes(),byID=new Map(rules.map(r=>[r.id,r])),plans=all().map(p=>['relay_running','entry_running'].includes(p.status)?view(p.id):p),superseded=new Set(plans.filter(p=>p.status==='success').map(p=>p.previous_plan));for(const p of plans.filter(p=>p.status==='success'&&!superseded.has(p.id)&&p.operation!=='direct').sort((a,b)=>b.created-a.created)){
    const entry=byID.get(p.entry_id),relay=byID.get(p.relay.id),valid=sameTarget(entry,p.entry)&&sameTarget(relay,p.relay);
-   for(const id of [p.entry_id,p.relay.id])if(byID.has(id)&&!result[id])result[id]=valid?{role:id===p.entry_id?'entry':'relay',entry:nodes.find(n=>n.id===p.source.node_id)?.name||p.entry_name,relay:nodes.find(n=>n.id===p.relay.node_id)?.name||p.relay_name,target:p.relay.target_host,port:p.relay.target_port}:{warning:'关联规则已修改或删除，请核对中转路径'};
+   for(const id of [p.entry_id,p.relay.id])if(byID.has(id)&&!result[id])result[id]=valid?{role:id===p.entry_id?'entry':'relay',entry:nodes.find(n=>n.id===p.source.node_id)?.name||p.entry_name,relay:nodes.find(n=>n.id===p.relay.node_id)?.name||p.relay_name,target:p.relay.target_host,port:p.relay.target_port,relay_rule_id:p.relay.id}:{warning:'关联规则已修改或删除，请核对中转路径'};
   }return result;},fingerprint
  };
 }

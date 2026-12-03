@@ -1,0 +1,47 @@
+.topology-view-switch{display:flex;gap:8px;margin:16px 0}
+#forward-list-view[hidden],#forward-topology[hidden],#topology-pages[hidden],#topology-clear[hidden]{display:none}
+.topology-toolbar,.topology-controls,.topology-panel-head,.topology-legend,.topology-pages,.topology-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.topology-toolbar{justify-content:space-between;margin:0 0 14px}
+.topology-toolbar h2{margin:0 0 4px}
+.topology-toolbar p{margin:0}
+.topology-controls .check{margin:0;white-space:nowrap;width:auto}
+#topology-group,#topology-search,#topology-rule-select{min-height:36px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:var(--card);font:inherit;max-width:100%}
+#topology-group{width:auto}
+#topology-search{width:min(240px,100%)}
+.topology-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(215px,268px);align-items:start;gap:14px}
+.topology-workspace>.panel{padding:0;margin:0;min-width:0}
+.topology-panel-head{justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+#topology-count,.topology-legend,.topology-pages,.topology-node small,.topology-node span,.topology-route small{font-size:12px;color:var(--muted)}
+#topology-board{display:grid;position:relative;grid-template-columns:minmax(0,1fr) minmax(0,.88fr) minmax(0,1fr);gap:clamp(16px,5vw,64px);padding:14px 12px 50px;min-height:240px;background-image:radial-gradient(var(--line) .85px,transparent .85px);background-size:16px 16px}
+#topology-board>section{z-index:1;min-width:0;align-self:start}
+#topology-board h3{font-size:13px;margin:0 0 12px;padding-left:2px;color:var(--muted)}
+#topology-board [data-topology-column]{display:grid;gap:9px}
+#topology-board [data-topology-column="relay"]{padding-top:26px}
+#topology-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.topology-edge{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4;opacity:.63}
+.topology-edge.ok{stroke:var(--green);stroke-dasharray:none}
+.topology-edge.fail{stroke:var(--red);stroke-dasharray:6 3}
+.topology-edge.highlighted{stroke-width:2.5;opacity:1}
+.topology-node{display:grid;gap:3px;width:100%;min-height:65px;text-align:left;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 9px;font:inherit;cursor:pointer}
+.topology-node.highlighted{border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+.topology-node[aria-pressed="true"]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+.topology-node:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.topology-node .topology-health.fail{color:var(--red)}
+.topology-legend,.topology-pages{padding:10px 14px;border-top:1px solid var(--line)}
+.topology-legend span{display:inline-flex;align-items:center;gap:6px}
+.topology-legend i{display:inline-block;width:15px;border-top:2px dashed var(--muted)}
+.topology-legend i.ok{border-top:2px solid var(--green)}
+.topology-legend i.fail{border-color:var(--red)}
+#topology-detail-body{display:grid;gap:11px;padding:14px;overflow-wrap:anywhere}
+#topology-detail-body p{margin:0}
+.topology-rule-picker{display:grid;gap:5px;min-width:0;margin:0}
+#topology-rule-select{width:100%}
+.topology-route{display:grid;gap:10px;margin:0;list-style:none;padding:0 0 0 10px;border-left:2px solid var(--line)}
+.topology-route li{display:grid;gap:2px}
+.topology-health{font-size:12px;color:var(--muted)}
+.topology-health.ok{color:var(--green)}
+.topology-health.fail{color:var(--red)}
+.topology-pending{padding:8px;background:var(--bg);border-radius:6px;font-size:12px}
+.topology-actions{gap:7px;padding-top:9px;border-top:1px solid var(--line)}
+@media(max-width:960px){.topology-workspace{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){#topology-board{gap:11px;padding-inline:7px}.topology-node{padding:6px;font-size:12px}.topology-node small,.topology-node span{font-size:11px}.topology-controls{gap:8px}#topology-search{width:min(200px,100%)}}
